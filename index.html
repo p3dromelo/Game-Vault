@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GameVault</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">🎮 GameVault</div>
+    <nav>
+      <button class="nav-btn active" data-filter="all">All Games</button>
+      <button class="nav-btn" data-filter="playing">Now Playing</button>
+      <button class="nav-btn" data-filter="completed">Completed</button>
+      <button class="nav-btn" data-filter="dropped">Dropped</button>
+    </nav>
+    <div class="sidebar-stats">
+      <div class="stat"><span id="stat-playing">0</span><small>Playing</small></div>
+      <div class="stat"><span id="stat-completed">0</span><small>Completed</small></div>
+      <div class="stat"><span id="stat-dropped">0</span><small>Dropped</small></div>
+    </div>
+    <button class="btn-add" id="openModal">+ Add Game</button>
+    <div class="api-config">
+      <button class="btn-config" id="openConfig">⚙ API Config</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="localSearch" placeholder="Search your library..." />
+      </div>
+      <div class="sort-wrap">
+        <select id="sortSelect">
+          <option value="recent">Recently Added</option>
+          <option value="name">Name A–Z</option>
+          <option value="rating">My Rating</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- NOW PLAYING HERO -->
+    <section id="heroSection" class="hero-section" style="display:none">
+      <div class="hero-label">NOW PLAYING</div>
+      <div class="hero-card" id="heroCard"></div>
+    </section>
+
+    <!-- GAME GRID -->
+    <section class="grid-section">
+      <h2 class="section-title" id="gridTitle">All Games</h2>
+      <div class="game-grid" id="gameGrid"></div>
+      <div class="empty-state" id="emptyState">
+        <p>No games here yet.<br/>Hit <strong>+ Add Game</strong> to start your library.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD GAME MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <button class="modal-close" id="closeModal">✕</button>
+      <h2>Add a Game</h2>
+
+      <div class="search-api-wrap">
+        <input type="text" id="igdbSearch" placeholder="Search IGDB for a game..." />
+        <button class="btn-search" id="igdbSearchBtn">Search</button>
+      </div>
+      <div class="igdb-results" id="igdbResults"></div>
+
+      <div class="divider"><span>or fill manually</span></div>
+
+      <form id="gameForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Game Title *</label>
+            <input type="text" id="fTitle" required placeholder="e.g. The Witcher 3"/>
+          </div>
+          <div class="form-group">
+            <label>Status *</label>
+            <select id="fStatus">
+              <option value="playing">Now Playing</option>
+              <option value="completed">Completed</option>
+              <option value="dropped">Dropped</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hours Played</label>
+            <input type="number" id="fHours" placeholder="0" min="0"/>
+          </div>
+          <div class="form-group">
+            <label>My Rating (1–10)</label>
+            <input type="number" id="fRating" placeholder="—" min="1" max="10"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Platform</label>
+            <input type="text" id="fPlatform" placeholder="PC, PS5, Switch…"/>
+          </div>
+          <div class="form-group">
+            <label>Genre</label>
+            <input type="text" id="fGenre" placeholder="RPG, FPS…"/>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Cover Image URL <small>(auto-filled from IGDB/SteamGridDB)</small></label>
+          <input type="text" id="fCover" placeholder="https://..."/>
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="fNotes" rows="3" placeholder="Your thoughts..."></textarea>
+        </div>
+        <input type="hidden" id="fIgdbId"/>
+        <input type="hidden" id="fEditId"/>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Game</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GAME DETAIL MODAL -->
+  <div class="modal-overlay" id="detailOverlay">
+    <div class="modal modal-detail">
+      <button class="modal-close" id="closeDetail">✕</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- CONFIG MODAL -->
+  <div class="modal-overlay" id="configOverlay">
+    <div class="modal modal-config">
+      <button class="modal-close" id="closeConfig">✕</button>
+      <h2>⚙ API Configuration</h2>
+      <p class="config-info">These keys are stored only in your browser (localStorage). Nothing is sent anywhere except the respective APIs.</p>
+      <div class="form-group full">
+        <label>Twitch Client ID <a href="https://dev.twitch.tv/console" target="_blank">(get one)</a></label>
+        <input type="text" id="cfgClientId" placeholder="your_twitch_client_id"/>
+      </div>
+      <div class="form-group full">
+        <label>Twitch Client Secret <a href="https://dev.twitch.tv/console" target="_blank">(get one)</a></label>
+        <input type="password" id="cfgClientSecret" placeholder="your_twitch_client_secret"/>
+      </div>
+      <div class="form-group full">
+        <label>SteamGridDB API Key <a href="https://www.steamgriddb.com/profile/preferences/api" target="_blank">(get one)</a></label>
+        <input type="text" id="cfgSteamGridKey" placeholder="your_steamgriddb_api_key"/>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" id="cancelConfig">Cancel</button>
+        <button class="btn-primary" id="saveConfig">Save Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
